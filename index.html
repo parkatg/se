@@ -139,9 +139,22 @@
       {id:20,brand:'Adidas',name:'Ozweego',category:'Niña',price:100,stock:7}
     ];
 
+    function getSelectedBrand(){
+      const selected=document.querySelector('input[name="brand"]:checked');
+      return selected?selected.value:'';
+    }
+
+    function getSelectedCategories(){
+      return Array.from(document.querySelectorAll('.category-list input:checked')).map(cb=>cb.value);
+    }
+
     function renderInventory(){
-      const container=document.getElementById('inventory'); container.innerHTML='';
-      inventoryData.forEach(p=>{
+      const brandFilter=getSelectedBrand();
+      const categories=getSelectedCategories();
+      const container=document.getElementById('inventory');
+      container.innerHTML='';
+      const filtered=inventoryData.filter(p=>(!brandFilter||p.brand===brandFilter)&&(!categories.length||categories.includes(p.category)));
+      filtered.forEach(p=>{
         const card=document.createElement('div');
         card.className='card';
         card.innerHTML=`<div class='thumb'>${p.brand[0]}</div>
@@ -153,6 +166,20 @@
                         </div>`;
         container.appendChild(card);
       });
+      if(!filtered.length){
+        container.innerHTML='<p>No se encontraron productos para los filtros seleccionados.</p>';
+      }
+    }
+
+    function showAll(){
+      document.querySelectorAll('input[name="brand"]').forEach(el=>el.checked=el.value==='');
+      document.querySelectorAll('.category-list input').forEach(cb=>cb.checked=false);
+      renderInventory();
+    }
+
+    function filterBrand(brand){
+      document.querySelectorAll('input[name="brand"]').forEach(el=>el.checked=el.value===brand);
+      renderInventory();
     }
 
     function openPayment(product){
@@ -178,3 +205,4 @@
   </script>
 </body>
 </html>
+
